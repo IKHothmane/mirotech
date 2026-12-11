@@ -58,6 +58,9 @@ h3 a:hover{color:var(--gold)}
 .variant b{font:700 14px Manrope}
 .variant:hover{border-color:#c4f00080}
 .variant.active{border-color:var(--gold);background:#1d2410}
+.variant:disabled{cursor:not-allowed;opacity:.5}
+.variant:disabled:hover{border-color:var(--line)}
+.sold-out{font:600 12px Manrope;font-style:normal;color:#ff8a80}
 .product-detail .modal-price{font-size:28px;margin:22px 0 16px}
 .product-detail .button{width:100%}
 .product-ask{margin-top:10px}

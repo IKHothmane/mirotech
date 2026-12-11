@@ -117,11 +117,12 @@ const trackInitiateCheckout = () => {
                       key={v.label}
                       type="button"
                       className={`variant${i === variantIndex ? " active" : ""}`}
+                      disabled={v.soldOut}
                       aria-pressed={i === variantIndex}
                       onClick={() => setVariantIndex(i)}
                     >
                       <span>{v.label}</span>
-                      <b>{money(v.price)}</b>
+                      {v.soldOut ? <em className="sold-out">Rupture de stock</em> : <b>{money(v.price)}</b>}
                     </button>
                   ))}
                 </div>

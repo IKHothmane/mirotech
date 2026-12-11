@@ -1,6 +1,6 @@
 import { SITE } from "./format";
 import { FREE_DELIVERY_MESSAGE } from "./delivery";
-import { categoryLabelFor, minPrice } from "../data/products";
+import { categoryLabelFor, minPrice, availableVariants } from "../data/products";
 
 export const DEFAULT_OG_IMAGE = `${SITE.url}/assets/og-mirotech-new.webp`;
 
@@ -17,7 +17,7 @@ const firstSentence = (text) => text.match(/^[^.!?]+[.!?]/)?.[0] ?? text;
 /** Titre, description, canonique et image d'une fiche produit (partagés par la page et le prérendu). */
 export function productMeta(product) {
   const seoName = SEO_NAMES[product.id] ?? product.name;
-  const price = `${product.variants.length > 1 ? "dès " : ""}${minPrice(product)} DH`;
+  const price = `${availableVariants(product).length > 1 ? "dès " : ""}${minPrice(product)} DH`;
   const delivery = product.freeDelivery ? "Livraison gratuite." : `${FREE_DELIVERY_MESSAGE}.`;
   return {
     title: `${seoName} au Maroc — ${price} | ${SITE.name}`,
@@ -49,6 +49,7 @@ export function productJsonLd(product) {
         name: v.label,
         price: v.price,
         priceCurrency: "MAD",
+        availability: `https://schema.org/${v.soldOut ? "OutOfStock" : "InStock"}`,
         url,
         seller: { "@type": "Organization", name: SITE.name },
       })),

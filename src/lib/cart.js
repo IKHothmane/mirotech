@@ -7,7 +7,7 @@ export const MAX_QTY = 99;
 export function resolveLine(item) {
   const product = getProduct(item.id);
   const variant = product?.variants[item.variantIndex];
-  if (!product || !variant) return null;
+  if (!product || !variant || variant.soldOut) return null;
   return { ...item, product, variant, lineTotal: variant.price * item.qty };
 }
 
@@ -21,7 +21,7 @@ export function sanitizeCart(raw) {
     const qty = Math.floor(Number(entry.qty));
     if (typeof id !== "string" || !Number.isInteger(variantIndex) || !(qty >= 1)) continue;
     const product = getProduct(id);
-    if (!product || !product.variants[variantIndex]) continue;
+    if (!product?.variants[variantIndex] || product.variants[variantIndex].soldOut) continue;
     const key = `${id}-${variantIndex}`;
     const existing = seen.get(key);
     const nextQty = Math.min(MAX_QTY, (existing?.qty ?? 0) + qty);
@@ -52,7 +52,8 @@ export function cartReducer(state, action) {
   switch (action.type) {
     case "add": {
       const { id, variantIndex = 0 } = action;
-      if (!getProduct(id)?.variants[variantIndex]) return state;
+      const variant = getProduct(id)?.variants[variantIndex];
+      if (!variant || variant.soldOut) return state;
       const add = Math.min(MAX_QTY, Math.max(1, Math.floor(Number(action.qty) || 1)));
       const key = `${id}-${variantIndex}`;
       const existing = state.find((x) => x.key === key);

@@ -44,7 +44,7 @@ const offlineCards = offlineProducts.map((product) => `    <article>
       <img src="${esc(product.image)}" alt="" width="360" height="270">
       <h2>${esc(product.name)}</h2>
       <p>${esc(product.description)}</p>
-      <ul>${product.variants.map(({ label, price }) => `<li>${esc(label)} · <strong>${esc(price)} DH</strong></li>`).join("")}</ul>
+      <ul>${product.variants.map(({ label, price, soldOut }) => `<li>${esc(label)} · <strong>${soldOut ? "Rupture de stock" : `${esc(price)} DH`}</strong></li>`).join("")}</ul>
     </article>`).join("\n");
 const offlineHtml = replaceOnce(fs.readFileSync(offlinePath, "utf8"), /<!-- OFFLINE_PRODUCTS -->/, offlineCards, "catalogue hors connexion");
 fs.writeFileSync(offlinePath, offlineHtml);

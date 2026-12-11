@@ -4,7 +4,7 @@ import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { ArrowRight, Banknote, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import QtyStepper from "./QtyStepper";
 import { useCart } from "../context/CartContext";
-import { minPrice, products } from "../data/products";
+import { minPrice, availableVariants, products } from "../data/products";
 import { useDialog } from "../lib/useDialog";
 import { DELIVERY_FEES, DELIVERY_RATES, FREE_DELIVERY_MESSAGE, isFreeDelivery } from "../lib/delivery";
 import { money } from "../lib/format";
@@ -54,7 +54,7 @@ export default function CartDrawer() {
                     <span>
                       <b>{p.name}</b>
                       <small>
-                        {p.variants.length > 1 ? "Dès " : ""}
+                        {availableVariants(p).length > 1 ? "Dès " : ""}
                         {money(minPrice(p))}
                       </small>
                     </span>

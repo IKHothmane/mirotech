@@ -18,13 +18,13 @@ export const products = [
     categories: ["Car Accessories"],
     label: "AI BOX ANDROID",
     description:
-      "Boîtier multimédia Android pour voiture. Choisissez la configuration mémoire adaptée à votre usage.",
+      "Boîtier multimédia Android pour voiture, configuration 2 Go RAM / 16 Go.",
     image: "/assets/ai-box-premium-02.webp",
     gallery: ["/assets/ai-box-premium-01.webp", "/assets/ai-box-premium-02.webp"],
     variants: [
-      { label: "2 Go RAM / 16 Go", price: 650 },
-      { label: "2 Go RAM / 32 Go", price: 750 },
-      { label: "4 Go RAM / 64 Go", price: 990 },
+      { label: "2 Go RAM / 16 Go", price: 590 },
+      { label: "2 Go RAM / 32 Go", price: 750, soldOut: true }, // soldOut : aussi dans google-apps-script/Code.gs
+      { label: "4 Go RAM / 64 Go", price: 990, soldOut: true },
     ],
     compat: COMPAT_AI_BOX,
   },
@@ -60,20 +60,20 @@ export const products = [
         closing: "MIROTECH – التكنولوجيا والراحة فكل رحلة! 🚀",
       },
     ],
-    image: "/assets/ai-box-standard-04.webp",
+    image: "/assets/ai-box-standard-05.webp",
     gallery: [
-      "/assets/ai-box-standard-04.webp",
       "/assets/ai-box-standard-05.webp",
       "/assets/ai-box-standard-06.webp",
       "/assets/ai-box-standard-07.webp",
       "/assets/ai-box-standard-08.webp",
+      "/assets/ai-box-standard-04.webp",
       "/assets/ai-box-standard-01.webp",
       "/assets/ai-box-standard-02.webp",
       "/assets/ai-box-standard-03.webp",
     ],
     variants: [
-      { label: "2 Go RAM / 16 Go", price: 550 },
-      { label: "2 Go RAM / 32 Go", price: 690 },
+      { label: "2 Go RAM / 16 Go", price: 499 },
+      { label: "2 Go RAM / 32 Go", price: 650 },
     ],
     freeDelivery: true,
     compat: "Compatible uniquement avec les véhicules équipés d’origine de CarPlay filaire ou d’Android Auto filaire.",
@@ -147,7 +147,9 @@ export const products = [
 
 export const getProduct = (id) => products.find((p) => p.id === id);
 
-export const minPrice = (product) => Math.min(...product.variants.map((v) => v.price));
+export const availableVariants = (product) => product.variants.filter((v) => !v.soldOut);
+
+export const minPrice = (product) => Math.min(...availableVariants(product).map((v) => v.price));
 
 export const categoryLabelFor = (product) =>
   product.categories.includes("Car Accessories") ? "Technologie automobile" : "Recharge & accessoires";

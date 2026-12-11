@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { categoryLabelFor, minPrice } from "../data/products";
+import { categoryLabelFor, minPrice, availableVariants } from "../data/products";
 import { money } from "../lib/format";
 import { SIZES, imgProps } from "../lib/img";
 
@@ -18,7 +18,7 @@ export default function ProductCard({ product: p }) {
         <p>{p.description}</p>
         <div className="product-bottom">
           <span className="product-price">
-            {p.variants.length > 1 && <small>Dès </small>}
+            {availableVariants(p).length > 1 && <small>Dès </small>}
             {money(minPrice(p))}
           </span>
           <span className="add-button" aria-hidden="true">

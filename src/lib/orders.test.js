@@ -5,7 +5,7 @@ import { products } from "../data/products";
 import { DELIVERY_FEES, FREE_DELIVERY_MIN, deliveryFee } from "./delivery";
 import { fetchOrders, submitOrder, toWhatsappNumber } from "./orders";
 
-const cart = [{ key: "ai-premium-1", id: "ai-premium", variantIndex: 1, qty: 2 }];
+const cart = [{ key: "ai-standard-1", id: "ai-standard", variantIndex: 1, qty: 2 }];
 const customer = { name: " Sara Alaoui ", phone: "0612345678", address: "Casablanca, Maarif, rue 3" };
 const API = "https://script.example/exec";
 
@@ -22,7 +22,7 @@ describe("submitOrder", () => {
     expect(init.headers["Content-Type"]).toMatch(/^text\/plain/);
     const body = JSON.parse(init.body);
     expect(body.action).toBe("order");
-    expect(body.items).toEqual([{ id: "ai-premium", variantIndex: 1, qty: 2 }]);
+    expect(body.items).toEqual([{ id: "ai-standard", variantIndex: 1, qty: 2 }]);
     expect(body.customer.name).toBe("Sara Alaoui");
     expect(body.customer.address).toBe("Casablanca, Maarif, rue 3");
     expect(init.body).not.toMatch(/price|total/i);
@@ -70,7 +70,7 @@ describe("Code.gs (Google Apps Script)", () => {
         p.id,
         {
           name: p.name,
-          variants: p.variants.map((v) => ({ label: v.label, price: v.price })),
+          variants: p.variants.map((v) => ({ label: v.label, price: v.price, ...(v.soldOut && { soldOut: true }) })),
           ...(p.freeDelivery && { freeDelivery: true }),
         },
       ]),

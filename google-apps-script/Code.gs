@@ -36,16 +36,16 @@ const CATALOGUE = {
   "ai-premium": {
     "name": "AI Box Android — Série Premium",
     "variants": [
-      { "label": "2 Go RAM / 16 Go", "price": 650 },
-      { "label": "2 Go RAM / 32 Go", "price": 750 },
-      { "label": "4 Go RAM / 64 Go", "price": 990 }
+      { "label": "2 Go RAM / 16 Go", "price": 590 },
+      { "label": "2 Go RAM / 32 Go", "price": 750, "soldOut": true },
+      { "label": "4 Go RAM / 64 Go", "price": 990, "soldOut": true }
     ]
   },
   "ai-standard": {
     "name": "AI Box Android — Série Standard",
     "variants": [
-      { "label": "2 Go RAM / 16 Go", "price": 550 },
-      { "label": "2 Go RAM / 32 Go", "price": 690 }
+      { "label": "2 Go RAM / 16 Go", "price": 499 },
+      { "label": "2 Go RAM / 32 Go", "price": 650 }
     ],
     "freeDelivery": true
   },
@@ -71,7 +71,7 @@ const DELIVERY_ZONES = {
 /* ------------------------------ Points d'entrée ------------------------------ */
 
 // Change ce numéro à chaque modification : il permet de vérifier que la NOUVELLE version est bien en ligne.
-const VERSION = "2026-11-28-en-attente";
+const VERSION = "2026-12-11-prix-premium";
 const ORDER_SHEET_STYLE = "mirotech-orders-style-v1";
 
 function doGet() {
@@ -125,6 +125,9 @@ function createOrder_(body) {
     const qty = Math.floor(Number(it && it.qty));
     if (!product || !variant || !(qty >= 1) || qty > MAX_TOTAL_QTY) {
       return { ok: false, error: "Panier invalide. Rechargez la page et réessayez." };
+    }
+    if (variant.soldOut) {
+      return { ok: false, error: product.name + " " + variant.label + " : rupture de stock. Retirez-le du panier." };
     }
     totalQty += qty;
     if (product.freeDelivery) freeProduct = true;

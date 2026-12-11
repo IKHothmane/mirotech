@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import * as orders from "./lib/orders";
+import { cartReducer } from "./lib/cart";
 
 // Accueil, suivi, admin, panier et checkout sont chargés à la demande (React.lazy) : on pré-charge les modules
 // pour que le montage soit immédiat, puis on simule le premier geste de l'utilisateur (monte le panier fermé).
@@ -61,12 +62,12 @@ describe("boutique", () => {
   });
 
   it("ajoute une variante au panier, met à jour le prix et persiste", async () => {
-    await renderAt("/produit/ai-premium");
-    fireEvent.click(screen.getByRole("button", { name: /4 Go RAM \/ 64 Go/ }));
-    expect(screen.getAllByText("990 DH").length).toBeGreaterThan(0);
+    await renderAt("/produit/ai-standard");
+    fireEvent.click(screen.getByRole("button", { name: /2 Go RAM \/ 32 Go/ }));
+    expect(screen.getAllByText("650 DH").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /Ajouter au panier/ }));
     expect(JSON.parse(localStorage.getItem("mirotech-cart"))).toEqual([
-      { key: "ai-premium-2", id: "ai-premium", variantIndex: 2, qty: 1 },
+      { key: "ai-standard-1", id: "ai-standard", variantIndex: 1, qty: 1 },
     ]);
     expect(document.querySelector(".cart-drawer")).toHaveClass("open");
     expect(document.querySelector(".cart-drawer")).not.toHaveAttribute("inert");
@@ -150,6 +151,15 @@ describe("panier et fiche produit (améliorations)", () => {
     await renderAt("/produit/ai-premium");
     expect(screen.getByText(/20 DH à Casablanca et 40 DH/)).toBeInTheDocument();
     expect(screen.getByText(/Retours & assistance/)).toBeInTheDocument();
+  });
+});
+
+describe("rupture de stock", () => {
+  it("affiche les versions épuisées sans permettre de les choisir ni de les commander", async () => {
+    await renderAt("/produit/ai-premium");
+    const soldOut = screen.getByRole("button", { name: /4 Go RAM \/ 64 Go.*Rupture de stock/ });
+    expect(soldOut).toBeDisabled();
+    expect(cartReducer([], { type: "add", id: "ai-premium", variantIndex: 2 })).toEqual([]);
   });
 });
 

@@ -6,9 +6,9 @@ const storageWith = (value) => ({ getItem: () => value });
 
 describe("cartReducer", () => {
   it("ajoute puis incrémente une même variante", () => {
-    let cart = cartReducer([], { type: "add", id: "ai-premium", variantIndex: 1 });
-    cart = cartReducer(cart, { type: "add", id: "ai-premium", variantIndex: 1 });
-    expect(cart).toEqual([{ key: "ai-premium-1", id: "ai-premium", variantIndex: 1, qty: 2 }]);
+    let cart = cartReducer([], { type: "add", id: "ai-standard", variantIndex: 1 });
+    cart = cartReducer(cart, { type: "add", id: "ai-standard", variantIndex: 1 });
+    expect(cart).toEqual([{ key: "ai-standard-1", id: "ai-standard", variantIndex: 1, qty: 2 }]);
   });
 
   it("ignore un produit ou une variante inconnus", () => {
@@ -29,10 +29,10 @@ describe("cartReducer", () => {
 
 describe("totaux (prix communiqués par MIROTECH)", () => {
   it("calcule le sous-total selon la variante", () => {
-    let cart = cartReducer([], { type: "add", id: "ai-premium", variantIndex: 2 }); // 990
+    let cart = cartReducer([], { type: "add", id: "ai-premium", variantIndex: 0 }); // 590
     cart = cartReducer(cart, { type: "add", id: "carplay-2in1" }); // 219
     cart = cartReducer(cart, { type: "add", id: "carplay-2in1" });
-    expect(cartTotal(cart)).toBe(990 + 219 * 2);
+    expect(cartTotal(cart)).toBe(590 + 219 * 2);
     expect(cartCount(cart)).toBe(3);
   });
 });
