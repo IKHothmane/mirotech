@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { CheckCircle2, Loader2, ShoppingBag, Truck, X } from "lucide-react";
@@ -71,6 +71,12 @@ export default function CheckoutModal({ apiUrl = ORDERS_API_URL }) {
     closeCheckout();
   };
   useDialog(checkoutOpen, close, ref);
+
+  // Réveille Apps Script (démarrage à froid : 1 à 4 s) et ouvre la connexion pendant que le client remplit le formulaire.
+  useEffect(() => {
+    if (!checkoutOpen || !ordersEnabled(apiUrl) || typeof fetch !== "function") return;
+    Promise.resolve(fetch(apiUrl, { method: "GET", mode: "no-cors", cache: "no-store" })).catch(() => {});
+  }, [checkoutOpen, apiUrl]);
 
   if (!checkoutOpen) return null;
 

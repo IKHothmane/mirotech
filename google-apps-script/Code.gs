@@ -156,6 +156,7 @@ function createOrder_(body) {
   if (!lock.tryLock(15000)) {
     return { ok: false, error: "Le serveur est occupé. Réessayez dans quelques secondes." };
   }
+  let orderId = "";
   try {
     // Même requête renvoyée (timeout, double clic) : on renvoie le même n° sans écrire une 2e ligne.
     if (requestId) {
@@ -176,7 +177,7 @@ function createOrder_(body) {
     const seq = Number(props.getProperty("ORDER_SEQ") || "0") + 1;
     props.setProperty("ORDER_SEQ", String(seq));
     const now = new Date();
-    const orderId = "MT-" + Utilities.formatDate(now, TIMEZONE, "yyMMdd") + "-" + ("0000" + seq).slice(-4);
+    orderId = "MT-" + Utilities.formatDate(now, TIMEZONE, "yyMMdd") + "-" + ("0000" + seq).slice(-4);
 
     sheet.insertRowBefore(2);
     const range = sheet.getRange(2, 1, 1, HEADERS.length);
@@ -199,11 +200,12 @@ function createOrder_(body) {
     cache.put("dup:" + digits, "1", 60);
     cache.put("window", String(recent + 1), WINDOW_SECONDS);
     if (requestId) cache.put("idem:" + requestId, orderId, 21600);
-    notify_(orderId, name, phone, address, lines, total);
-    return { ok: true, orderId: orderId, total: total };
   } finally {
     lock.releaseLock();
   }
+  // L'e-mail part après la libération du verrou : il ne bloque plus les autres commandes.
+  notify_(orderId, name, phone, address, lines, total);
+  return { ok: true, orderId: orderId, total: total };
 }
 
 // Optionnel : si la propriété NOTIFY_EMAIL est définie, vous recevez un e-mail à chaque commande

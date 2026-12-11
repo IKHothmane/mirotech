@@ -49,6 +49,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Appels qui envoient réellement la commande (le GET de réveil d'Apps Script est exclu).
+const posts = (mock) => mock.mock.calls.filter(([, init]) => init?.method === "POST");
+
 describe("formulaire Commander", () => {
   it("« Commander maintenant » ouvre directement le formulaire avec le récapitulatif", () => {
     setup();
@@ -76,7 +79,7 @@ describe("formulaire Commander", () => {
     fill({ zone: "" });
     submit();
     expect(await screen.findByText("Votre commande a été envoyée !")).toBeInTheDocument();
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).delivery).toBe("");
+    expect(JSON.parse(posts(fetchMock)[0][1].body).delivery).toBe("");
   });
 
   it("limite la saisie : caractères interdits retirés et longueurs plafonnées", () => {
@@ -93,7 +96,7 @@ describe("formulaire Commander", () => {
   });
 
   it("affiche les erreurs par champ sans appeler le serveur", () => {
-    const fetchMock = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue({});
     vi.stubGlobal("fetch", fetchMock);
     setup();
     fill({ name: "", phone: "123", address: "", zone: "" });
@@ -103,7 +106,7 @@ describe("formulaire Commander", () => {
     expect(alerts).toMatch(/Numéro marocain invalide/);
     expect(alerts).toMatch(/ville et votre adresse/i);
     expect(alerts).toMatch(/ville de livraison/i);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(posts(fetchMock)).toHaveLength(0);
   });
 
   it("envoie la commande SANS passer par WhatsApp, vide le panier et affiche « commande envoyée »", async () => {
@@ -116,8 +119,8 @@ describe("formulaire Commander", () => {
     expect(await screen.findByText("Votre commande a été envoyée !")).toBeInTheDocument();
     expect(screen.getByText("MT-250101-0001")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Suivre ma commande" })).toHaveAttribute("href", "/suivi-commande");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(posts(fetchMock)).toHaveLength(1); // + 1 GET de réveil d'Apps Script, qui n'envoie aucune donnée
+    const body = JSON.parse(posts(fetchMock)[0][1].body);
     expect(body.customer).toEqual({ name: "Sara Alaoui", phone: "0612345678", address: "Casablanca, Maarif, rue 3, immeuble 12" });
     expect(body.delivery).toBe("casablanca");
     expect(openMock).not.toHaveBeenCalled();
